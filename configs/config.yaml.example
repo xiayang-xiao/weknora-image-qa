@@ -1,0 +1,195 @@
+# ==========================================
+# WeKnora Image QA 配置文件模板
+# 复制此文件为 config.yaml 并填写相关配置
+# ==========================================
+
+# ==========================================
+# 应用配置
+# ==========================================
+app:
+  # 应用名称
+  name: "weknora-image-qa"
+  # HTTP 服务端口
+  port: 8080
+  # 日志级别: debug, info, warn, error
+  log_level: "info"
+
+# ==========================================
+# 大模型接口配置
+# ==========================================
+llm:
+  # ------------------------------------------
+  # OCR 配置（图片文字识别）
+  # ------------------------------------------
+  ocr:
+    # 是否启用 OCR
+    enabled: false
+    # OCR 服务提供商:
+    #   - "tesseract": 本地 Tesseract OCR
+    #   - "baidu": 百度 OCR
+    #   - "aliyun": 阿里云 OCR
+    #   - "custom": 自定义 OCR 服务
+    provider: "custom"
+    # OCR 服务接口地址（如果使用远程服务）
+    # 示例: "https://ocr-api.example.com/v1/recognize"
+    api_url: ""
+    # OCR 服务 API 密钥（如果需要）
+    # 示例: "sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    api_key: ""
+    # OCR 服务 API 密钥（如果需要）
+    api_secret: ""
+    # 自定义配置（provider 专用配置）
+    custom: {}
+
+  # ------------------------------------------
+  # VLM 配置（视觉语言模型 - 生成图片描述）
+  # ------------------------------------------
+  vlm:
+    # 是否启用 VLM
+    enabled: false
+    # VLM 服务提供商:
+    #   - "openai": OpenAI GPT-4V / GPT-4o
+    #   - "qwen": 阿里云通义千问 VL
+    #   - "custom": 自定义 VLM 服务
+    provider: "custom"
+    # VLM 服务接口地址
+    # 示例: "https://api.openai.com/v1/chat/completions"
+    # 示例: "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+    api_url: ""
+    # VLM 服务 API 密钥
+    # 示例: "sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    api_key: ""
+    # 模型名称
+    # 示例: "gpt-4o", "qwen-vl-max"
+    model: ""
+    # 图片描述生成的默认提示词
+    caption_prompt: "Describe this image in detail. Focus on the main subject, background, and any visible text."
+    # 图片 OCR 的默认提示词（如果使用 VLM 做 OCR）
+    ocr_prompt: "Extract all text content from this document image and output in pure Markdown format."
+    # 最大生成 token 数
+    max_tokens: 512
+    # 温度参数 (0-1，越小越确定，越大越随机)
+    temperature: 0.7
+    # 自定义配置
+    custom: {}
+
+  # ------------------------------------------
+  # LLM 配置（大语言模型 - 生成回答）
+  # ------------------------------------------
+  llm:
+    # LLM 服务提供商:
+    #   - "openai": OpenAI GPT 系列
+    #   - "qwen": 阿里云通义千问
+    #   - "deepseek": DeepSeek
+    #   - "ollama": 本地 Ollama
+    #   - "custom": 自定义 LLM 服务
+    provider: "custom"
+    # LLM 服务接口地址
+    # 示例: "https://api.openai.com/v1/chat/completions"
+    api_url: ""
+    # LLM 服务 API 密钥
+    # 示例: "sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    api_key: ""
+    # 模型名称
+    # 示例: "gpt-4-turbo", "qwen-max", "deepseek-chat"
+    model: ""
+    # 最大生成 token 数
+    max_tokens: 2048
+    # 温度参数 (0-1)
+    temperature: 0.7
+    # Top P 采样参数
+    top_p: 0.9
+    # 系统提示词
+    system_prompt: |
+      You are a helpful AI assistant that answers questions based on the provided context.
+      The context may include text content and image information.
+      When relevant images are available, you can mention them in your answer.
+      Always be accurate and cite your sources.
+    # 自定义配置
+    custom: {}
+
+# ==========================================
+# 数据库配置
+# ==========================================
+database:
+  # ------------------------------------------
+  # 向量数据库配置（存储和检索文档向量）
+  # ------------------------------------------
+  vector:
+    # 向量数据库类型:
+    #   - "postgres": PostgreSQL + pgvector
+    #   - "qdrant": Qdrant
+    #   - "milvus": Milvus
+    #   - "elasticsearch": Elasticsearch
+    #   - "weaviate": Weaviate
+    type: "postgres"
+    # 数据库主机地址
+    host: "localhost"
+    # 数据库端口
+    port: 5432
+    # 数据库名称
+    database: "weknora"
+    # 数据库用户名
+    username: "postgres"
+    # 数据库密码
+    password: "postgres"
+    # 集合/表名称
+    collection: "document_chunks"
+    # API 密钥（如果需要）
+    api_key: ""
+    # 是否使用 TLS
+    use_tls: false
+    # 自定义配置
+    custom: {}
+
+  # ------------------------------------------
+  # 关系数据库配置（存储文档、图片元数据、关联关系）
+  # ------------------------------------------
+  relational:
+    # 关系数据库类型:
+    #   - "postgres": PostgreSQL
+    #   - "mysql": MySQL
+    #   - "sqlite": SQLite
+    type: "postgres"
+    # 数据库主机地址
+    host: "localhost"
+    # 数据库端口
+    port: 5432
+    # 数据库名称
+    database: "weknora"
+    # 数据库用户名
+    username: "postgres"
+    # 数据库密码
+    password: "postgres"
+    # SQLite 文件路径（仅当 type=sqlite 时使用）
+    # 示例: "./data/weknora.db"
+    file_path: ""
+    # 自定义配置
+    custom: {}
+
+# ==========================================
+# 文件存储配置
+# ==========================================
+storage:
+  # 存储类型:
+  #   - "local": 本地文件系统
+  #   - "minio": MinIO
+  #   - "cos": 腾讯云 COS
+  #   - "tos": 火山引擎 TOS
+  #   - "s3": AWS S3
+  type: "local"
+  # 本地存储的基础目录（仅当 type=local 时使用）
+  base_dir: "./data/files"
+  # 对象存储服务端点（仅当 type 不是 local 时使用）
+  # 示例: "https://cos.ap-guangzhou.myqcloud.com"
+  endpoint: ""
+  # 区域
+  region: ""
+  # 存储桶名称
+  bucket: "weknora-files"
+  # 访问密钥
+  access_key: ""
+  # 秘密密钥
+  secret_key: ""
+  # 自定义配置
+  custom: {}
